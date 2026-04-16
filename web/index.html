@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Simple Chat</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="panel join-panel" id="join-panel">
+        <div class="eyebrow">Simple Chat</div>
+        <h1>Join the room</h1>
+        <p class="supporting-text">Enter a display name to start chatting in real time.</p>
+        <form id="join-form" class="stack">
+          <label class="field">
+            <span>Name</span>
+            <input id="name-input" name="name" maxlength="32" autocomplete="nickname" required />
+          </label>
+          <button class="primary-button" type="submit">Enter chat</button>
+          <p class="error-text" id="join-error" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section class="panel chat-panel hidden" id="chat-panel">
+        <header class="chat-header">
+          <div>
+            <div class="eyebrow">Connected Room</div>
+            <h2>Lobby</h2>
+          </div>
+          <div class="status-pill" id="connection-status">Offline</div>
+        </header>
+
+        <ol class="message-list" id="message-list" aria-live="polite"></ol>
+
+        <form id="chat-form" class="composer">
+          <label class="field composer-field">
+            <span>Message</span>
+            <textarea
+              id="message-input"
+              name="message"
+              rows="3"
+              maxlength="1000"
+              placeholder="Write a message"
+              required
+            ></textarea>
+          </label>
+          <div class="composer-actions">
+            <p class="supporting-text small" id="composer-hint">Shift behavior is not required. Use the send button.</p>
+            <button class="primary-button" id="send-button" type="submit">Send</button>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <script src="/app.js" defer></script>
+  </body>
+  </html>

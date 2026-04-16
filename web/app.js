@@ -1,0 +1,134 @@
+const joinPanel = document.getElementById("join-panel");
+const chatPanel = document.getElementById("chat-panel");
+const joinForm = document.getElementById("join-form");
+const chatForm = document.getElementById("chat-form");
+const nameInput = document.getElementById("name-input");
+const messageInput = document.getElementById("message-input");
+const joinError = document.getElementById("join-error");
+const messageList = document.getElementById("message-list");
+const sendButton = document.getElementById("send-button");
+const connectionStatus = document.getElementById("connection-status");
+
+let socket;
+let currentName = "";
+
+joinForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+
+  const name = nameInput.value.trim();
+  if (!name) {
+    joinError.textContent = "Name is required.";
+    return;
+  }
+
+  connect(name);
+});
+
+chatForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+
+  const text = messageInput.value.trim();
+  if (!socket || socket.readyState !== WebSocket.OPEN || !text) {
+    return;
+  }
+
+  sendButton.disabled = true;
+  socket.send(JSON.stringify({ text }));
+  messageInput.value = "";
+  messageInput.focus();
+  sendButton.disabled = false;
+});
+
+function connect(name) {
+  joinError.textContent = "";
+  setStatus("Connecting", false);
+
+  const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+  const url = `${protocol}//${window.location.host}/ws?name=${encodeURIComponent(name)}`;
+  const nextSocket = new WebSocket(url);
+
+  nextSocket.addEventListener("open", () => {
+    socket = nextSocket;
+    currentName = name;
+    joinPanel.classList.add("hidden");
+    chatPanel.classList.remove("hidden");
+    messageList.innerHTML = "";
+    messageInput.disabled = false;
+    sendButton.disabled = false;
+    setStatus("Online", true);
+    messageInput.focus();
+  });
+
+  nextSocket.addEventListener("message", (event) => {
+    const payload = JSON.parse(event.data);
+    appendMessage(payload);
+  });
+
+  nextSocket.addEventListener("close", () => {
+    setStatus("Offline", false);
+    if (socket === nextSocket) {
+      appendMessage({
+        type: "system",
+        text: "Connection closed. Refresh to join again.",
+        sent_at: new Date().toISOString(),
+      });
+      sendButton.disabled = true;
+      messageInput.disabled = true;
+    }
+  });
+
+  nextSocket.addEventListener("error", () => {
+    if (!currentName) {
+      joinError.textContent = "Could not connect to the server.";
+      setStatus("Offline", false);
+    }
+  });
+}
+
+function appendMessage(message) {
+  const item = document.createElement("li");
+  item.className = `message-item ${message.type === "system" ? "system" : ""}`;
+
+  if (message.type === "chat" && message.name === currentName) {
+    item.classList.add("self");
+  }
+
+  if (message.type === "system") {
+    item.textContent = `${formatTime(message.sent_at)} ${message.text}`;
+  } else {
+    const meta = document.createElement("div");
+    meta.className = "message-meta";
+    meta.innerHTML = `<strong>${escapeHtml(message.name)}</strong><span>${formatTime(message.sent_at)}</span>`;
+
+    const body = document.createElement("p");
+    body.className = "message-text";
+    body.textContent = message.text;
+
+    item.append(meta, body);
+  }
+
+  messageList.append(item);
+  messageList.scrollTop = messageList.scrollHeight;
+}
+
+function setStatus(text, isOnline) {
+  connectionStatus.textContent = text;
+  connectionStatus.classList.toggle("online", isOnline);
+}
+
+function formatTime(timestamp) {
+  const date = new Date(timestamp);
+  return new Intl.DateTimeFormat(undefined, {
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(date);
+}
+
+function escapeHtml(text) {
+  return text
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
