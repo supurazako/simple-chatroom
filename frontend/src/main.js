@@ -1,3 +1,5 @@
+import "./styles.css";
+
 const joinPanel = document.getElementById("join-panel");
 const chatPanel = document.getElementById("chat-panel");
 const joinForm = document.getElementById("join-form");

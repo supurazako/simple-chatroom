@@ -1,6 +1,6 @@
 # simple-chatroom
 
-Single-room chat app built with Go, Gorilla WebSocket, and vanilla HTML/CSS/JS.
+Single-room chat app built with Go, Gorilla WebSocket, and vanilla HTML/CSS/JS, with Vite for frontend development and bundling.
 
 ## Features
 
@@ -8,13 +8,17 @@ Single-room chat app built with Go, Gorilla WebSocket, and vanilla HTML/CSS/JS.
 - Real-time broadcast over WebSocket
 - In-memory only, with no database and no message history replay
 - Material Design 3 inspired UI using plain HTML/CSS
+- Vite dev server with HMR for frontend development
 - Docker support and Go unit tests
 
 ## Requirements
 
 - Go 1.24.2 or later
+- Node.js 22 or later for frontend development
 
 ## Run locally
+
+Start the backend:
 
 ```bash
 go mod download
@@ -22,12 +26,24 @@ go run .
 ```
 
 Open `http://localhost:8080`.
+This is the backend origin. During Vite development, open the frontend on port `5173` instead.
+If you want the Go server itself to serve the frontend, build the Vite app first with `cd frontend && npm install && npm run build`.
 
 You can also override the port:
 
 ```bash
 PORT=3000 go run .
 ```
+
+In another terminal, start the Vite frontend:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open `http://localhost:5173`.
 
 ## Run with Docker
 
@@ -44,7 +60,8 @@ Open `http://localhost:8080`.
 docker compose up --build
 ```
 
-Open `http://localhost:8080`.
+Open `http://localhost:5173` for Vite development with HMR.
+The Go backend remains available on `http://localhost:8080`.
 
 ## Test
 
