@@ -10,6 +10,8 @@ const joinError = document.getElementById("join-error");
 const messageList = document.getElementById("message-list");
 const sendButton = document.getElementById("send-button");
 const connectionStatus = document.getElementById("connection-status");
+const defaultComposerHeight = messageInput ? messageInput.scrollHeight : 0;
+const pageBody = document.body;
 
 let socket;
 let currentName = "";
@@ -40,6 +42,10 @@ messageInput.addEventListener("keydown", (event) => {
   sendCurrentMessage();
 });
 
+messageInput.addEventListener("input", () => {
+  autoresizeComposer();
+});
+
 function connect(name) {
   joinError.textContent = "";
   setStatus("Connecting", false);
@@ -51,11 +57,13 @@ function connect(name) {
   nextSocket.addEventListener("open", () => {
     socket = nextSocket;
     currentName = name;
+    pageBody.classList.add("chat-active");
     joinPanel.classList.add("hidden");
     chatPanel.classList.remove("hidden");
     messageList.innerHTML = "";
     messageInput.disabled = false;
     sendButton.disabled = false;
+    autoresizeComposer(true);
     setStatus("Online", true);
     messageInput.focus();
   });
@@ -95,6 +103,7 @@ function sendCurrentMessage() {
   sendButton.disabled = true;
   socket.send(JSON.stringify({ text }));
   messageInput.value = "";
+  autoresizeComposer(true);
   messageInput.focus();
   sendButton.disabled = false;
 }
@@ -103,16 +112,12 @@ function appendMessage(message) {
   const item = document.createElement("li");
   item.className = `message-item ${message.type === "system" ? "system" : ""}`;
 
-  if (message.type === "chat" && message.name === currentName) {
-    item.classList.add("self");
-  }
-
   if (message.type === "system") {
     item.textContent = `${formatTime(message.sent_at)} ${message.text}`;
   } else {
     const meta = document.createElement("div");
     meta.className = "message-meta";
-    meta.innerHTML = `<strong>${escapeHtml(message.name)}</strong><span>${formatTime(message.sent_at)}</span>`;
+    meta.innerHTML = `<strong>${escapeHtml(message.name)}</strong>`;
 
     const body = document.createElement("p");
     body.className = "message-text";
@@ -128,6 +133,16 @@ function appendMessage(message) {
 function setStatus(text, isOnline) {
   connectionStatus.textContent = text;
   connectionStatus.classList.toggle("online", isOnline);
+}
+
+function autoresizeComposer(reset = false) {
+  if (!messageInput) {
+    return;
+  }
+
+  messageInput.style.height = "auto";
+  const nextHeight = reset ? defaultComposerHeight : Math.min(messageInput.scrollHeight, 144);
+  messageInput.style.height = `${nextHeight}px`;
 }
 
 function formatTime(timestamp) {

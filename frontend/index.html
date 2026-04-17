@@ -24,9 +24,9 @@
 
       <section class="panel chat-panel hidden" id="chat-panel">
         <header class="chat-header">
-          <div>
-            <div class="eyebrow">Connected Room</div>
-            <h2>Lobby</h2>
+          <div class="chat-title-group">
+            <p class="chat-title">Live chat</p>
+            <p class="chat-subtitle">Top messages</p>
           </div>
           <div class="status-pill" id="connection-status">Offline</div>
         </header>
@@ -35,13 +35,12 @@
 
         <form id="chat-form" class="composer">
           <label class="field composer-field">
-            <span>Message</span>
             <textarea
               id="message-input"
               name="message"
-              rows="3"
+              rows="1"
               maxlength="1000"
-              placeholder="Write a message"
+              placeholder="Chat..."
               required
             ></textarea>
           </label>
