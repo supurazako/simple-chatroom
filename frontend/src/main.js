@@ -28,17 +28,16 @@ joinForm.addEventListener("submit", (event) => {
 
 chatForm.addEventListener("submit", (event) => {
   event.preventDefault();
+  sendCurrentMessage();
+});
 
-  const text = messageInput.value.trim();
-  if (!socket || socket.readyState !== WebSocket.OPEN || !text) {
+messageInput.addEventListener("keydown", (event) => {
+  if (event.key !== "Enter" || (!event.ctrlKey && !event.metaKey)) {
     return;
   }
 
-  sendButton.disabled = true;
-  socket.send(JSON.stringify({ text }));
-  messageInput.value = "";
-  messageInput.focus();
-  sendButton.disabled = false;
+  event.preventDefault();
+  sendCurrentMessage();
 });
 
 function connect(name) {
@@ -85,6 +84,19 @@ function connect(name) {
       setStatus("Offline", false);
     }
   });
+}
+
+function sendCurrentMessage() {
+  const text = messageInput.value.trim();
+  if (!socket || socket.readyState !== WebSocket.OPEN || !text) {
+    return;
+  }
+
+  sendButton.disabled = true;
+  socket.send(JSON.stringify({ text }));
+  messageInput.value = "";
+  messageInput.focus();
+  sendButton.disabled = false;
 }
 
 function appendMessage(message) {

@@ -9,59 +9,51 @@ Single-room chat app built with Go, Gorilla WebSocket, and vanilla HTML/CSS/JS, 
 - In-memory only, with no database and no message history replay
 - Material Design 3 inspired UI using plain HTML/CSS
 - Vite dev server with HMR for frontend development
-- Docker support and Go unit tests
+- Docker-based development and runtime
 
 ## Requirements
 
-- Go 1.24.2 or later
-- Node.js 22 or later for frontend development
+- Docker
+- Docker Compose
 
-## Run locally
+## Development with Docker Compose
 
-Start the backend:
-
-```bash
-go mod download
-go run .
-```
-
-Open `http://localhost:8080`.
-This is the backend origin. During Vite development, open the frontend on port `5173` instead.
-If you want the Go server itself to serve the frontend, build the Vite app first with `cd frontend && npm install && npm run build`.
-
-You can also override the port:
-
-```bash
-PORT=3000 go run .
-```
-
-In another terminal, start the Vite frontend:
-
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-Open `http://localhost:5173`.
-
-## Run with Docker
-
-```bash
-docker build -t simple-chat .
-docker run --rm -p 8080:8080 simple-chat
-```
-
-Open `http://localhost:8080`.
-
-## Run with Docker Compose
+Start all services:
 
 ```bash
 docker compose up --build
 ```
 
-Open `http://localhost:5173` for Vite development with HMR.
+Open `http://localhost:5173`.
+
+This is the Vite development server with HMR enabled.
 The Go backend remains available on `http://localhost:8080`.
+
+Frontend edits under `frontend/` are bind-mounted into the container, so saving `frontend/src/main.js`, `frontend/src/styles.css`, or `frontend/index.html` reloads the browser automatically.
+
+Stop services:
+
+```bash
+docker compose down
+```
+
+## Production-like Docker Run
+
+Build the app image:
+
+```bash
+docker build -t simple-chat .
+```
+
+Run the container:
+
+```bash
+docker run --rm -p 8080:8080 simple-chat
+```
+
+Open `http://localhost:8080`.
+
+This path serves the built frontend from Go and does not provide HMR.
 
 ## Test
 
