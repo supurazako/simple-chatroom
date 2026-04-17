@@ -2,6 +2,9 @@ package main
 
 import (
 	"net/http"
+	"net/url"
+	"os"
+	"strings"
 	"time"
 
 	"github.com/gorilla/websocket"
@@ -18,8 +21,49 @@ var upgrader = websocket.Upgrader{
 	ReadBufferSize:  1024,
 	WriteBufferSize: 1024,
 	CheckOrigin: func(r *http.Request) bool {
-		return true
+		return isOriginAllowed(r.Header.Get("Origin"), os.Getenv("ALLOWED_ORIGINS"))
 	},
+}
+
+func isOriginAllowed(originHeader string, allowedOriginsEnv string) bool {
+	allowedOrigins := parseAllowedOrigins(allowedOriginsEnv)
+	if len(allowedOrigins) == 0 {
+		return true
+	}
+
+	origin := strings.TrimSpace(originHeader)
+	if origin == "" {
+		return false
+	}
+
+	parsedOrigin, err := url.Parse(origin)
+	if err != nil || parsedOrigin.Scheme == "" || parsedOrigin.Host == "" {
+		return false
+	}
+
+	normalizedOrigin := parsedOrigin.Scheme + "://" + parsedOrigin.Host
+	_, ok := allowedOrigins[normalizedOrigin]
+	return ok
+}
+
+func parseAllowedOrigins(raw string) map[string]struct{} {
+	allowed := make(map[string]struct{})
+
+	for _, part := range strings.Split(raw, ",") {
+		origin := strings.TrimSpace(part)
+		if origin == "" {
+			continue
+		}
+
+		parsedOrigin, err := url.Parse(origin)
+		if err != nil || parsedOrigin.Scheme == "" || parsedOrigin.Host == "" {
+			continue
+		}
+
+		allowed[parsedOrigin.Scheme+"://"+parsedOrigin.Host] = struct{}{}
+	}
+
+	return allowed
 }
 
 type client struct {

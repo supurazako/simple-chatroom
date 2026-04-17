@@ -77,6 +77,37 @@ func TestDecodeInboundMessage(t *testing.T) {
 	}
 }
 
+func TestParseAllowedOrigins(t *testing.T) {
+	allowed := parseAllowedOrigins("https://chat.example.com, https://www.example.com/path, invalid, ")
+
+	if _, ok := allowed["https://chat.example.com"]; !ok {
+		t.Fatal("expected chat.example.com to be allowed")
+	}
+	if _, ok := allowed["https://www.example.com"]; !ok {
+		t.Fatal("expected www.example.com to be normalized and allowed")
+	}
+	if _, ok := allowed["invalid"]; ok {
+		t.Fatal("did not expect invalid origin to be included")
+	}
+}
+
+func TestIsOriginAllowed(t *testing.T) {
+	const allowed = "https://chat.example.com,https://www.example.com"
+
+	if !isOriginAllowed("https://chat.example.com", allowed) {
+		t.Fatal("expected configured origin to be allowed")
+	}
+	if isOriginAllowed("https://evil.example.com", allowed) {
+		t.Fatal("did not expect unconfigured origin to be allowed")
+	}
+	if isOriginAllowed("", allowed) {
+		t.Fatal("did not expect empty origin to be allowed when allowlist is configured")
+	}
+	if !isOriginAllowed("https://anywhere.example.com", "") {
+		t.Fatal("expected all origins to be allowed when ALLOWED_ORIGINS is empty")
+	}
+}
+
 func assertMessage(t *testing.T, ch <-chan outgoingMessage) outgoingMessage {
 	t.Helper()
 	select {

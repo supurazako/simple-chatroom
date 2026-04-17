@@ -55,6 +55,48 @@ Open `http://localhost:8080`.
 
 This path serves the built frontend from Go and does not provide HMR.
 
+## Temporary Public Access From a Mac
+
+This app is easiest to publish as a single service: Go serves the built frontend and handles `/ws` on the same origin.
+
+For study sessions or demos, run it on your Mac only while the event is active, then stop it afterward.
+
+### 1. Build and start the app
+
+```bash
+docker build -t simple-chat .
+docker run --rm \
+  -p 8080:8080 \
+  -e PORT=8080 \
+  -e ALLOWED_ORIGINS=https://chat.example.com \
+  simple-chat
+```
+
+Replace `https://chat.example.com` with the public URL that Cloudflare Tunnel will expose.
+
+### 2. Expose the local server with Cloudflare Tunnel
+
+Install `cloudflared`, authenticate it with your Cloudflare account, create a named tunnel, and map a hostname such as `chat.example.com` to `http://127.0.0.1:8080`.
+
+After the tunnel is created, start it before the session:
+
+```bash
+cloudflared tunnel run simple-chat
+```
+
+### 3. Verify before the session starts
+
+1. Open the public URL on two devices or two browser tabs.
+2. Join with different names.
+3. Send messages from each side and confirm both receive them.
+4. Close one tab and confirm the other tab shows the leave message.
+
+### Notes
+
+- `ALLOWED_ORIGINS` is a comma-separated allowlist for browser WebSocket origins. Leave it empty for local development, but set it in public runs.
+- If your Mac sleeps, the app and tunnel become unavailable. Disable sleep for the event duration.
+- This setup is intended for temporary public access, not for always-on production hosting.
+
 ## Test
 
 ```bash
