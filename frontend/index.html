@@ -4,6 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Simple Chat</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:FILL@0&display=swap"
+    />
     <script type="module" src="/src/main.js"></script>
   </head>
   <body>
@@ -32,6 +36,11 @@
         </header>
 
         <ol class="message-list" id="message-list" aria-live="polite"></ol>
+        <button class="jump-to-bottom hidden" id="jump-to-bottom" type="button">
+          <span class="jump-to-bottom__badge hidden" id="jump-to-bottom-badge">0</span>
+          <span class="material-symbols-outlined jump-to-bottom__icon" aria-hidden="true">south</span>
+          <span class="jump-to-bottom__label" id="jump-to-bottom-label">new messages</span>
+        </button>
 
         <form id="chat-form" class="composer">
           <label class="field composer-field">

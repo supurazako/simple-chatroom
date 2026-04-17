@@ -64,9 +64,12 @@ body.chat-active .app-shell {
 }
 
 .chat-panel {
+  position: relative;
   display: grid;
   grid-template-rows: auto 1fr auto;
   min-height: min(100vh - 40px, 760px);
+  min-width: 0;
+  min-height: 0;
   padding: 0;
   gap: 0;
 }
@@ -74,6 +77,7 @@ body.chat-active .app-shell {
 body.chat-active .chat-panel {
   width: 100vw;
   min-height: 100vh;
+  height: 100vh;
   border-radius: 0;
   border-left: none;
   border-right: none;
@@ -232,6 +236,7 @@ h2 {
   margin: 0;
   padding: 16px 20px;
   overflow: auto;
+  min-height: 0;
   display: grid;
   align-content: start;
   gap: 8px;
@@ -241,6 +246,56 @@ h2 {
 body.chat-active .message-list {
   padding-left: 20px;
   padding-right: 20px;
+}
+
+.jump-to-bottom {
+  position: absolute;
+  left: 50%;
+  bottom: 126px;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 1px solid var(--yt-outline);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.96);
+  color: var(--yt-text);
+  box-shadow: 0 4px 12px rgba(15, 15, 15, 0.12);
+  cursor: pointer;
+  z-index: 2;
+}
+
+.jump-to-bottom.hidden {
+  display: none;
+}
+
+.jump-to-bottom__badge {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--yt-accent);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.jump-to-bottom__badge.hidden {
+  display: none;
+}
+
+.jump-to-bottom__label {
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.jump-to-bottom__icon {
+  font-size: 18px;
+  line-height: 1;
 }
 
 .message-item {
@@ -292,8 +347,7 @@ body.chat-active .message-list {
   padding: 12px 20px 14px;
   border-top: 1px solid var(--yt-outline);
   background: var(--yt-surface);
-  position: sticky;
-  bottom: 0;
+  flex-shrink: 0;
 }
 
 body.chat-active .composer {
@@ -336,5 +390,9 @@ body.chat-active .composer {
   .chat-header {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .jump-to-bottom {
+    bottom: 154px;
   }
 }

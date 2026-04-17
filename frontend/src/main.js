@@ -10,11 +10,16 @@ const joinError = document.getElementById("join-error");
 const messageList = document.getElementById("message-list");
 const sendButton = document.getElementById("send-button");
 const connectionStatus = document.getElementById("connection-status");
+const jumpToBottomButton = document.getElementById("jump-to-bottom");
+const jumpToBottomBadge = document.getElementById("jump-to-bottom-badge");
+const jumpToBottomLabel = document.getElementById("jump-to-bottom-label");
 const defaultComposerHeight = messageInput ? messageInput.scrollHeight : 0;
 const pageBody = document.body;
+const autoScrollThreshold = 48;
 
 let socket;
 let currentName = "";
+let unreadCount = 0;
 
 joinForm.addEventListener("submit", (event) => {
   event.preventDefault();
@@ -46,6 +51,20 @@ messageInput.addEventListener("input", () => {
   autoresizeComposer();
 });
 
+messageList.addEventListener("scroll", () => {
+  if (isNearBottom()) {
+    resetJumpToBottom();
+    return;
+  }
+
+  updateJumpToBottomButton();
+});
+
+jumpToBottomButton.addEventListener("click", () => {
+  scrollMessagesToBottom(true);
+  resetJumpToBottom();
+});
+
 function connect(name) {
   joinError.textContent = "";
   setStatus("Connecting", false);
@@ -61,10 +80,12 @@ function connect(name) {
     joinPanel.classList.add("hidden");
     chatPanel.classList.remove("hidden");
     messageList.innerHTML = "";
+    resetJumpToBottom();
     messageInput.disabled = false;
     sendButton.disabled = false;
     autoresizeComposer(true);
     setStatus("Online", true);
+    scrollMessagesToBottom();
     messageInput.focus();
   });
 
@@ -106,9 +127,13 @@ function sendCurrentMessage() {
   autoresizeComposer(true);
   messageInput.focus();
   sendButton.disabled = false;
+  unreadCount = 0;
+  scrollMessagesToBottom(true);
+  updateJumpToBottomButton();
 }
 
 function appendMessage(message) {
+  const shouldFollow = isNearBottom();
   const item = document.createElement("li");
   item.className = `message-item ${message.type === "system" ? "system" : ""}`;
 
@@ -127,7 +152,21 @@ function appendMessage(message) {
   }
 
   messageList.append(item);
-  messageList.scrollTop = messageList.scrollHeight;
+  if (shouldFollow) {
+    unreadCount = 0;
+    scrollMessagesToBottom();
+    updateJumpToBottomButton();
+    return;
+  }
+
+  if (!isScrollable()) {
+    unreadCount = 0;
+    updateJumpToBottomButton();
+    return;
+  }
+
+  unreadCount += 1;
+  updateJumpToBottomButton();
 }
 
 function setStatus(text, isOnline) {
@@ -143,6 +182,40 @@ function autoresizeComposer(reset = false) {
   messageInput.style.height = "auto";
   const nextHeight = reset ? defaultComposerHeight : Math.min(messageInput.scrollHeight, 144);
   messageInput.style.height = `${nextHeight}px`;
+}
+
+function isNearBottom() {
+  if (!isScrollable()) {
+    return true;
+  }
+
+  const distanceFromBottom = messageList.scrollHeight - messageList.scrollTop - messageList.clientHeight;
+  return distanceFromBottom <= autoScrollThreshold;
+}
+
+function isScrollable() {
+  return messageList.scrollHeight > messageList.clientHeight + autoScrollThreshold;
+}
+
+function scrollMessagesToBottom(smooth = false) {
+  messageList.scrollTo({
+    top: messageList.scrollHeight,
+    behavior: smooth ? "smooth" : "auto",
+  });
+}
+
+function updateJumpToBottomButton() {
+  const shouldShow = isScrollable() && !isNearBottom();
+  const hasUnread = shouldShow && unreadCount > 0;
+  jumpToBottomButton.classList.toggle("hidden", !shouldShow);
+  jumpToBottomBadge.classList.toggle("hidden", !hasUnread);
+  jumpToBottomBadge.textContent = String(unreadCount);
+  jumpToBottomLabel.textContent = "new messages";
+}
+
+function resetJumpToBottom() {
+  unreadCount = 0;
+  updateJumpToBottomButton();
 }
 
 function formatTime(timestamp) {
