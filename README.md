@@ -21,7 +21,7 @@ Single-room chat app built with Go, Gorilla WebSocket, and vanilla HTML/CSS/JS, 
 Start all services:
 
 ```bash
-docker compose up --build
+docker compose --profile dev up --build
 ```
 
 Open `http://localhost:5173`.
@@ -37,18 +37,12 @@ Stop services:
 docker compose down
 ```
 
-## Production-like Docker Run
+## Production-like Docker Compose Run
 
-Build the app image:
-
-```bash
-docker build -t simple-chat .
-```
-
-Run the container:
+Start the production-like app container only:
 
 ```bash
-docker run --rm -p 8080:8080 simple-chat
+docker compose up --build app
 ```
 
 Open `http://localhost:8080`.
@@ -64,12 +58,7 @@ For study sessions or demos, run it on your Mac only while the event is active, 
 ### 1. Build and start the app
 
 ```bash
-docker build -t simple-chat .
-docker run --rm \
-  -p 8080:8080 \
-  -e PORT=8080 \
-  -e ALLOWED_ORIGINS=https://chat.example.com \
-  simple-chat
+ALLOWED_ORIGINS=https://chat.example.com docker compose up --build app
 ```
 
 Replace `https://chat.example.com` with the public URL that Cloudflare Tunnel will expose.
